@@ -395,6 +395,12 @@ while (nfcSerial.available() > 0) {
       lastDebounceTime = now;
       displayNeedsUpdate = true;
       tone(BUZZER_PIN, 880, 80);
+
+      // Linke LED (leds[1]) kurz lila leuchten lassen
+      leds[1] = CRGB::Purple;
+      FastLED.show();
+      delay(200);  // 200ms lila
+
       Serial.printf("[BUTTON] Neuer Counter: %d\n", counter);
     }
   }
