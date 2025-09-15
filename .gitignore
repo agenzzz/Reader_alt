@@ -3,3 +3,9 @@
 .vscode/c_cpp_properties.json
 .vscode/launch.json
 .vscode/ipch
+
+# System files
+.DS_Store
+
+# Local port overrides (not committed to avoid cross-platform conflicts)
+platformio_override.ini
