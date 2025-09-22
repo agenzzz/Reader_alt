@@ -1,11 +1,10 @@
 // ArduinoJson - https://arduinojson.org
-// Copyright © 2014-2025, Benoit BLANCHON
+// Copyright © 2014-2024, Benoit BLANCHON
 // MIT License
 
 #include <Arduino.h>
 
 #include <ArduinoJson/Strings/IsString.hpp>
-#include <ArduinoJson/Strings/JsonString.hpp>
 #include <ArduinoJson/Strings/StringAdapters.hpp>
 
 #include <catch.hpp>
@@ -17,36 +16,27 @@ using ArduinoJson::JsonString;
 using namespace ArduinoJson::detail;
 
 TEST_CASE("adaptString()") {
-  SECTION("string literal") {
-    auto s = adaptString("bravo\0alpha");
-
-    CHECK(s.isNull() == false);
-    CHECK(s.size() == 11);
-    CHECK(s.isStatic() == true);
-  }
-
   SECTION("null const char*") {
     auto s = adaptString(static_cast<const char*>(0));
 
     CHECK(s.isNull() == true);
     CHECK(s.size() == 0);
+    CHECK(s.isLinked() == true);
   }
 
   SECTION("non-null const char*") {
-    const char* p = "bravo";
-    auto s = adaptString(p);
+    auto s = adaptString("bravo");
 
     CHECK(s.isNull() == false);
     CHECK(s.size() == 5);
-    CHECK(s.isStatic() == false);
-    CHECK(s.data() == p);
+    CHECK(s.isLinked() == true);
   }
 
   SECTION("null const char* + size") {
     auto s = adaptString(static_cast<const char*>(0), 10);
 
     CHECK(s.isNull() == true);
-    CHECK(s.isStatic() == false);
+    CHECK(s.isLinked() == false);
   }
 
   SECTION("non-null const char* + size") {
@@ -54,7 +44,7 @@ TEST_CASE("adaptString()") {
 
     CHECK(s.isNull() == false);
     CHECK(s.size() == 5);
-    CHECK(s.isStatic() == false);
+    CHECK(s.isLinked() == false);
   }
 
   SECTION("null Flash string") {
@@ -62,7 +52,7 @@ TEST_CASE("adaptString()") {
 
     CHECK(s.isNull() == true);
     CHECK(s.size() == 0);
-    CHECK(s.isStatic() == false);
+    CHECK(s.isLinked() == false);
   }
 
   SECTION("non-null Flash string") {
@@ -70,7 +60,7 @@ TEST_CASE("adaptString()") {
 
     CHECK(s.isNull() == false);
     CHECK(s.size() == 5);
-    CHECK(s.isStatic() == false);
+    CHECK(s.isLinked() == false);
   }
 
   SECTION("std::string") {
@@ -79,7 +69,7 @@ TEST_CASE("adaptString()") {
 
     CHECK(s.isNull() == false);
     CHECK(s.size() == 5);
-    CHECK(s.isStatic() == false);
+    CHECK(s.isLinked() == false);
   }
 
   SECTION("Arduino String") {
@@ -88,7 +78,7 @@ TEST_CASE("adaptString()") {
 
     CHECK(s.isNull() == false);
     CHECK(s.size() == 5);
-    CHECK(s.isStatic() == false);
+    CHECK(s.isLinked() == false);
   }
 
   SECTION("custom_string") {
@@ -97,25 +87,25 @@ TEST_CASE("adaptString()") {
 
     CHECK(s.isNull() == false);
     CHECK(s.size() == 5);
-    CHECK(s.isStatic() == false);
+    CHECK(s.isLinked() == false);
   }
 
   SECTION("JsonString linked") {
-    JsonString orig("hello", true);
+    JsonString orig("hello", JsonString::Ownership::Linked);
     auto s = adaptString(orig);
 
     CHECK(s.isNull() == false);
     CHECK(s.size() == 5);
-    CHECK(s.isStatic() == true);
+    CHECK(s.isLinked() == true);
   }
 
   SECTION("JsonString copied") {
-    JsonString orig("hello", false);
+    JsonString orig("hello", JsonString::Ownership::Copied);
     auto s = adaptString(orig);
 
     CHECK(s.isNull() == false);
     CHECK(s.size() == 5);
-    CHECK(s.isStatic() == false);
+    CHECK(s.isLinked() == false);
   }
 }
 

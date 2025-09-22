@@ -162,7 +162,6 @@ void hV_Board::b_resume()
 
         b_fsmPowerScreen |= FSM_GPIO_MASK;
     }
-
 }
 
 void hV_Board::b_sendIndexFixed(uint8_t index, uint8_t data, uint32_t size)

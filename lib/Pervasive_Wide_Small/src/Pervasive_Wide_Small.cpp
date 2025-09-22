@@ -474,10 +474,6 @@ void Pervasive_Wide_Small::updateNormal(FRAMEBUFFER_CONST_TYPE frame, uint32_t s
     COG_update(UPDATE_NORMAL); // Update
     COG_stopDCDC(); // Power off
 
-	//hotfix damit der pin nicht überschrieben wird
-	pinMode(20, OUTPUT);
-	digitalWrite(20, HIGH);
-	
     // hV_HAL_SPI_end(); // With unicity check
 }
 
@@ -494,9 +490,5 @@ void Pervasive_Wide_Small::updateFast(FRAMEBUFFER_CONST_TYPE frame, FRAMEBUFFER_
 
     COG_update(UPDATE_FAST); // Update
     COG_stopDCDC(); // Power DC/DC off
-	
-	//hotfix damit der pin nicht überschrieben wird
-	pinMode(20, OUTPUT);
-	digitalWrite(20, HIGH);
 }
 

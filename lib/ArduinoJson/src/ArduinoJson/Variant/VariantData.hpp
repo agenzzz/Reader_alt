@@ -1,5 +1,5 @@
 // ArduinoJson - https://arduinojson.org
-// Copyright © 2014-2025, Benoit BLANCHON
+// Copyright © 2014-2024, Benoit BLANCHON
 // MIT License
 
 #pragma once
@@ -64,11 +64,12 @@ class VariantData {
         return visit.visit(content_.asObject);
 
       case VariantType::LinkedString:
-        return visit.visit(JsonString(content_.asLinkedString, true));
+        return visit.visit(JsonString(content_.asLinkedString));
 
       case VariantType::OwnedString:
         return visit.visit(JsonString(content_.asOwnedString->data,
-                                      content_.asOwnedString->length));
+                                      content_.asOwnedString->length,
+                                      JsonString::Copied));
 
       case VariantType::RawString:
         return visit.visit(RawString(content_.asOwnedString->data,
@@ -118,13 +119,14 @@ class VariantData {
   }
 
   template <typename T>
-  bool addValue(const T& value, ResourceManager* resources) {
+  bool addValue(T&& value, ResourceManager* resources) {
     auto array = isNull() ? &toArray() : asArray();
-    return detail::ArrayData::addValue(array, value, resources);
+    return detail::ArrayData::addValue(array, detail::forward<T>(value),
+                                       resources);
   }
 
   template <typename T>
-  static bool addValue(VariantData* var, const T& value,
+  static bool addValue(VariantData* var, T&& value,
                        ResourceManager* resources) {
     if (!var)
       return false;
@@ -185,7 +187,6 @@ class VariantData {
 #else
     (void)resources;  // silence warning
 #endif
-    const char* str = nullptr;
     switch (type_) {
       case VariantType::Boolean:
         return static_cast<T>(content_.asBoolean);
@@ -200,11 +201,8 @@ class VariantData {
         return static_cast<T>(extension->asInt64);
 #endif
       case VariantType::LinkedString:
-        str = content_.asLinkedString;
-        break;
       case VariantType::OwnedString:
-        str = content_.asOwnedString->data;
-        break;
+        return parseNumber<T>(content_.asOwnedString->data);
       case VariantType::Float:
         return static_cast<T>(content_.asFloat);
 #if ARDUINOJSON_USE_DOUBLE
@@ -212,11 +210,8 @@ class VariantData {
         return static_cast<T>(extension->asDouble);
 #endif
       default:
-        return 0.0;
+        return 0;
     }
-
-    ARDUINOJSON_ASSERT(str != nullptr);
-    return parseNumber<T>(str);
   }
 
   template <typename T>
@@ -227,7 +222,6 @@ class VariantData {
 #else
     (void)resources;  // silence warning
 #endif
-    const char* str = nullptr;
     switch (type_) {
       case VariantType::Boolean:
         return content_.asBoolean;
@@ -242,11 +236,9 @@ class VariantData {
         return convertNumber<T>(extension->asInt64);
 #endif
       case VariantType::LinkedString:
-        str = content_.asLinkedString;
-        break;
+        return parseNumber<T>(content_.asLinkedString);
       case VariantType::OwnedString:
-        str = content_.asOwnedString->data;
-        break;
+        return parseNumber<T>(content_.asOwnedString->data);
       case VariantType::Float:
         return convertNumber<T>(content_.asFloat);
 #if ARDUINOJSON_USE_DOUBLE
@@ -256,9 +248,6 @@ class VariantData {
       default:
         return 0;
     }
-
-    ARDUINOJSON_ASSERT(str != nullptr);
-    return parseNumber<T>(str);
   }
 
   ObjectData* asObject() {
@@ -273,7 +262,7 @@ class VariantData {
     switch (type_) {
       case VariantType::RawString:
         return JsonString(content_.asOwnedString->data,
-                          content_.asOwnedString->length);
+                          content_.asOwnedString->length, JsonString::Copied);
       default:
         return JsonString();
     }
@@ -282,10 +271,10 @@ class VariantData {
   JsonString asString() const {
     switch (type_) {
       case VariantType::LinkedString:
-        return JsonString(content_.asLinkedString, true);
+        return JsonString(content_.asLinkedString, JsonString::Linked);
       case VariantType::OwnedString:
         return JsonString(content_.asOwnedString->data,
-                          content_.asOwnedString->length);
+                          content_.asOwnedString->length, JsonString::Copied);
       default:
         return JsonString();
     }
